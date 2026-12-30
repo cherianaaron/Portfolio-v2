@@ -711,6 +711,7 @@ h3 {
   width: 2px;
   background: var(--accent);
   transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition-property: top, height;
 }
 
 .job {
@@ -806,6 +807,7 @@ html:not(.js) .tabs {
     bottom: 0;
     width: auto;
     height: 2px;
+    transition-property: left, width;
   }
 
   .job {

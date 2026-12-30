@@ -1,0 +1,99 @@
+---
+import { links } from '../config';
+import { sections } from '../content';
+import Icon from './Icon.astro';
+---
+
+<header class="navbar">
+  <div class="navbar-inner">
+    <a class="brand" href="#home">Aaron Cherian</a>
+
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu">
+      <span aria-hidden="true"></span>
+    </button>
+
+    <div id="menu" class="menu">
+      <div>
+        <nav aria-label="Sections">
+          <ul>
+            <li><a href="#home">Home</a></li>
+            {
+              sections.map(({ id, nav }) => (
+                <li>
+                  <a href={`#${id}`}>{nav}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+
+        <ul class="contact">
+          <li><a href={`mailto:${links.email}`} aria-label="Email" title="Email"><Icon name="email" /></a></li>
+          <li><a href={links.github} aria-label="GitHub" title="GitHub"><Icon name="github" size={19} /></a></li>
+          <li><a href={links.linkedin} aria-label="LinkedIn" title="LinkedIn"><Icon name="linkedin" size={21} /></a></li>
+          <li class="blog">
+            {
+              links.blog ? (
+                <a href={links.blog} aria-label="Blog" title="Blog">
+                  <Icon name="blog" />
+                </a>
+              ) : (
+                <>
+                  <button type="button" aria-label="Blog" title="Blog" data-blog-soon>
+                    <Icon name="blog" />
+                  </button>
+                  <div class="blog-status" role="status" />
+                </>
+              )
+            }
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+  const root = document.querySelector<HTMLElement>('.navbar')!;
+  const toggle = root.querySelector<HTMLButtonElement>('.menu-toggle')!;
+  const menu = root.querySelector<HTMLElement>('.menu')!;
+
+  function setMenu(open: boolean) {
+    toggle.setAttribute('aria-expanded', String(open));
+    menu.classList.toggle('open', open);
+  }
+
+  toggle.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
+  menu.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('a')) setMenu(false);
+  });
+
+  const blogButton = root.querySelector<HTMLButtonElement>('[data-blog-soon]');
+  const blogStatus = root.querySelector<HTMLElement>('.blog-status');
+  let hideTimer: number | undefined;
+
+  function hideBlogStatus() {
+    window.clearTimeout(hideTimer);
+    blogStatus?.replaceChildren();
+  }
+
+  blogButton?.addEventListener('click', () => {
+    hideBlogStatus();
+    // A live region only announces a change, so repeat clicks need an empty frame first.
+    requestAnimationFrame(() => {
+      const message = document.createElement('p');
+      message.textContent = 'Blog coming soon!';
+      blogStatus?.append(message);
+      hideTimer = window.setTimeout(hideBlogStatus, 6000);
+    });
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    hideBlogStatus();
+    if (toggle.getAttribute('aria-expanded') === 'true') {
+      setMenu(false);
+      toggle.focus();
+    }
+  });
+</script>

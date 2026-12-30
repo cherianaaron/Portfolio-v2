@@ -1,0 +1,62 @@
+---
+import Icon from './Icon.astro';
+---
+
+<dialog class="lightbox" aria-label="Enlarged image">
+  <figure>
+    <img alt="" />
+    <figcaption></figcaption>
+  </figure>
+  <div class="lightbox-controls">
+    <button type="button" data-step="-1" aria-label="Previous image"><Icon name="previous" size={24} /></button>
+    <button type="button" data-step="1" aria-label="Next image"><Icon name="next" size={24} /></button>
+    <button type="button" data-close aria-label="Close"><Icon name="close" size={24} /></button>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('.lightbox')!;
+  const picture = dialog.querySelector('img')!;
+  const caption = dialog.querySelector('figcaption')!;
+  const steps = [...dialog.querySelectorAll<HTMLButtonElement>('[data-step]')];
+  let group: HTMLAnchorElement[] = [];
+  let index = 0;
+
+  function show(next: number) {
+    index = (next + group.length) % group.length;
+    const link = group[index];
+    picture.src = link.href;
+    picture.alt = link.querySelector('img')?.alt ?? '';
+    caption.textContent = link.dataset.caption ?? '';
+  }
+
+  for (const gallery of document.querySelectorAll<HTMLElement>('[data-gallery]')) {
+    const galleryLinks = [...gallery.querySelectorAll('a')];
+    galleryLinks.forEach((link, i) => {
+      link.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        group = galleryLinks;
+        for (const button of steps) button.hidden = group.length < 2;
+        show(i);
+        dialog.showModal();
+      });
+    });
+  }
+
+  for (const button of steps) {
+    button.addEventListener('click', () => show(index + Number(button.dataset.step)));
+  }
+  dialog.querySelector('[data-close]')?.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft') show(index - 1);
+    if (event.key === 'ArrowRight') show(index + 1);
+  });
+  dialog.addEventListener('close', () => {
+    picture.removeAttribute('src');
+    group[index]?.focus();
+  });
+</script>

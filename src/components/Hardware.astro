@@ -1,0 +1,57 @@
+---
+import { Image } from 'astro:assets';
+import { hardware } from '../content';
+---
+
+<ul class="hardware-track">
+  {
+    hardware.map(({ title, description, note, link, image }) => (
+      <li data-reveal>
+        <article class="card outlined">
+          <div class="card-image">
+            <Image
+              src={image.src}
+              alt={image.alt}
+              widths={[480, 800, 1200]}
+              sizes="(min-width: 1048px) 400px, 90vw"
+              quality={80}
+            />
+          </div>
+          <div class="card-body">
+            <h3>{title}</h3>
+            <div class="card-text">
+              {description.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+            </div>
+            <a class="arrow-link" href={link.url}>
+              {link.label}
+            </a>
+            <p class="card-note">{note}</p>
+          </div>
+        </article>
+      </li>
+    ))
+  }
+</ul>
+
+<script>
+  const track = document.querySelector<HTMLElement>('.hardware-track')!;
+  const arrows = document.querySelector<HTMLElement>('.track-arrows')!;
+  const [back, forward] = arrows.querySelectorAll('button');
+
+  function update() {
+    const overflow = track.scrollWidth - track.clientWidth;
+    arrows.hidden = overflow <= 4;
+    back.disabled = track.scrollLeft <= 4;
+    forward.disabled = track.scrollLeft >= overflow - 4;
+    // Only a list that scrolls needs to take keyboard focus.
+    if (overflow > 4) track.tabIndex = 0;
+    else track.removeAttribute('tabindex');
+  }
+
+  back.addEventListener('click', () => track.scrollBy({ left: -track.clientWidth }));
+  forward.addEventListener('click', () => track.scrollBy({ left: track.clientWidth }));
+  track.addEventListener('scroll', update, { passive: true });
+  new ResizeObserver(update).observe(track);
+</script>

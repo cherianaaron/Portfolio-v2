@@ -1,0 +1,133 @@
+---
+import { Image } from 'astro:assets';
+import { software } from '../content';
+import Icon from './Icon.astro';
+
+const slides = software.flatMap(({ spotlight, ...project }) =>
+  spotlight ? [{ ...project, ...spotlight }] : [],
+);
+---
+
+<div class="carousel" role="region" aria-roledescription="carousel" aria-label="Software highlights">
+  <div class="slides">
+    {
+      slides.map(({ title, url, caption, note, image }, i) => (
+        <div
+          class:list={['slide', { active: i === 0 }]}
+          role="group"
+          aria-roledescription="slide"
+          aria-label={`${i + 1} of ${slides.length}`}
+          inert={i > 0}
+        >
+          <Image
+            src={image.src}
+            alt={image.alt}
+            widths={[800, 1200, 1800]}
+            sizes="(min-width: 1048px) 1000px, 95vw"
+            quality={80}
+          />
+          <div class="slide-caption">
+            <p class="slide-title">{title}</p>
+            <p>{caption}</p>
+            <p>{note}</p>
+            {url && (
+              <a class="icon-link" href={url} aria-label={`Open ${title}`}>
+                <Icon name="open" size={25} />
+              </a>
+            )}
+          </div>
+        </div>
+      ))
+    }
+  </div>
+  <button type="button" class="slide-arrow" data-step="-1" aria-label="Previous project">
+    <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" aria-hidden="true"><path d="M15 5 8 12l7 7"></path></svg>
+  </button>
+  <button type="button" class="slide-arrow" data-step="1" aria-label="Next project">
+    <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg>
+  </button>
+  <div class="slide-dots">
+    {
+      slides.map(({ title }, i) => (
+        <button type="button" aria-label={`Show ${title}`} aria-current={i === 0 ? 'true' : undefined} />
+      ))
+    }
+  </div>
+</div>
+
+<ul class="project-grid">
+  {
+    software.map(({ title, description, note, url, spotlight }) => (
+      <li data-reveal>
+        <article class="card">
+          <div class="card-icons">
+            <Icon name="folder" size={35} />
+            {url && (
+              <a class="icon-link" href={url} aria-label={`Open ${title}`}>
+                <Icon name="open" size={25} />
+              </a>
+            )}
+          </div>
+          <h3>{title}</h3>
+          {spotlight && (
+            <Image
+              class="card-shot"
+              src={spotlight.image.src}
+              alt={spotlight.image.alt}
+              widths={[480, 800]}
+              sizes="80vw"
+              quality={80}
+            />
+          )}
+          <p class="card-text">{description}</p>
+          <p class="card-note">{note}</p>
+        </article>
+      </li>
+    ))
+  }
+</ul>
+
+<script>
+  const carousel = document.querySelector<HTMLElement>('.carousel')!;
+  const slides = [...carousel.querySelectorAll<HTMLElement>('.slide')];
+  const dots = [...carousel.querySelectorAll<HTMLButtonElement>('.slide-dots button')];
+  let shown = 0;
+
+  function show(next: number, direction: number) {
+    next = (next + slides.length) % slides.length;
+    if (next === shown) return;
+    const from = slides[shown];
+    const to = slides[next];
+
+    // Park the new slide on the side it comes from, then move both.
+    to.style.transition = 'none';
+    to.style.transform = `translateX(${direction * 100}%)`;
+    to.getBoundingClientRect();
+    to.style.transition = '';
+    to.style.transform = 'none';
+    from.style.transform = `translateX(${direction * -100}%)`;
+
+    from.classList.remove('active');
+    to.classList.add('active');
+    from.inert = true;
+    to.inert = false;
+    dots[shown].removeAttribute('aria-current');
+    dots[next].setAttribute('aria-current', 'true');
+    shown = next;
+  }
+
+  for (const arrow of carousel.querySelectorAll<HTMLButtonElement>('.slide-arrow')) {
+    const step = Number(arrow.dataset.step);
+    arrow.addEventListener('click', () => show(shown + step, step));
+  }
+  dots.forEach((dot, i) => dot.addEventListener('click', () => show(i, i > shown ? 1 : -1)));
+
+  let touchStart = 0;
+  carousel.addEventListener('touchstart', (event) => (touchStart = event.touches[0].clientX), {
+    passive: true,
+  });
+  carousel.addEventListener('touchend', (event) => {
+    const moved = event.changedTouches[0].clientX - touchStart;
+    if (Math.abs(moved) > 40) show(shown - Math.sign(moved), -Math.sign(moved));
+  });
+</script>

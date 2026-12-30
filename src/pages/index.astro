@@ -1,0 +1,208 @@
+---
+import { Image } from 'astro:assets';
+import '@fontsource-variable/besley/wght.css';
+import '@fontsource-variable/libre-franklin/wght.css';
+import '../styles.css';
+import allocate from '../assets/allocate.jpg';
+import picklebracket from '../assets/picklebracket.webp';
+import robot from '../assets/tars-robot.jpg';
+import CoreSample from '../components/CoreSample.astro';
+import Gallery from '../components/Gallery.astro';
+import Header from '../components/Header.astro';
+import Lightbox from '../components/Lightbox.astro';
+import Section from '../components/Section.astro';
+import { links } from '../config';
+import { experience } from '../content';
+import { loadGallery } from '../lib/gallery';
+
+const title = 'Aaron Cherian, software developer in Austin, Texas';
+const description =
+  'Aaron Cherian is a software developer at Accenture and a partner at Drone Cleaning Company in Austin, Texas. Work history, apps, a robot, and photos.';
+const preview = new URL('/og.png', Astro.site).href;
+const shot = { widths: [480, 800, 1200], sizes: '(min-width: 1000px) 520px, 92vw', quality: 80 };
+
+const photos = loadGallery('photos');
+const art = loadGallery('art');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={Astro.site} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#dcddcd" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={Astro.site} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={preview} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Aaron Cherian, beside a drawing of six layers of ground" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header />
+
+    <main id="main" tabindex="-1">
+      <section id="home" class="wrap hero" aria-labelledby="home-title">
+        <div class="hero-text">
+          <h1 id="home-title">Aaron Cherian</h1>
+          <p>
+            Software developer in Austin, Texas. I work at Accenture, lead Texas operations at Drone
+            Cleaning Company, and build apps of my own.
+          </p>
+          <a class="button" href={`mailto:${links.email}`}>Email me</a>
+        </div>
+        <CoreSample />
+      </section>
+
+      <Section id="about">
+        <div class="prose">
+          <p>
+            I'm a senior software developer at Accenture. Since 2024 I've also been a partner at
+            Drone Cleaning Company, which cleans buildings with drones instead of scaffolding.
+          </p>
+          <p>
+            Before that I worked on Workday integrations at Securian Financial, and spent a summer in
+            enterprise IT at Mayo Clinic.
+          </p>
+          <p>
+            My own projects are below: a tournament manager for pickleball, an app for splitting
+            bills, and a small robot that takes its directions from colored markers.
+          </p>
+        </div>
+      </Section>
+
+      <Section id="experience">
+        <ol class="jobs">
+          {
+            experience.map(({ name, place, url, roles }) => (
+              <li>
+                <div>
+                  <h3>{url ? <a href={url}>{name}</a> : name}</h3>
+                  {place && <p class="meta">{place}</p>}
+                </div>
+                <ul>
+                  {roles.map(({ title, dates, detail }) => (
+                    <li>
+                      <h4>{title}</h4>
+                      <p class="meta">{dates}</p>
+                      {detail && <p>{detail}</p>}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))
+          }
+        </ol>
+      </Section>
+
+      <Section id="software">
+        <article class="project">
+          <Image
+            src={picklebracket}
+            alt="A playoff bracket in PickleBracket, with quarterfinal scores entered"
+            {...shot}
+          />
+          <div>
+            <h3><a href="https://picklebracket.app/">PickleBracket</a></h3>
+            <p>
+              Runs a pickleball tournament in the browser. It splits teams into pools, assigns
+              courts and byes, ranks the standings, and seeds the playoff bracket. Helpers can join
+              with a code and enter scores from their own court.
+            </p>
+            <p class="meta">Free for brackets of up to 8. Pool play is on a paid plan.</p>
+          </div>
+        </article>
+
+        <article class="project">
+          <Image
+            src={allocate}
+            alt="Allocate in a web browser, listing eight groups and the balance in each"
+            {...shot}
+          />
+          <div>
+            <h3><a href="https://www.joinallocate.com/">Allocate</a></h3>
+            <p>
+              Splits expenses for trips, roommates and dinners. Log who paid, split it equally or by
+              exact amounts, and it works out the fewest payments that settle the group. Each group
+              picks its own currency.
+            </p>
+            <p class="meta">Free, on iPhone and the web.</p>
+          </div>
+        </article>
+
+        <article class="project private">
+          <h3>myhouse</h3>
+          <p>
+            A private web app for home. It sits behind a sign-in, so there is no link or screenshot
+            here.
+          </p>
+        </article>
+      </Section>
+
+      <Section id="hardware">
+        <article class="project hardware">
+          <Image
+            src={robot}
+            alt="A small two-wheeled robot on a wooden table, with a circuit board, a camera and a battery pack on a clear chassis"
+            widths={[480, 800, 1200]}
+            sizes="(min-width: 1000px) 400px, 92vw"
+            quality={80}
+          />
+          <div>
+            <h3>
+              <a href="https://conservancy.umn.edu/items/dd0118c4-1282-4e44-90fd-f25911852167"
+                >Optical Tracking and Recognition for Stage Robotics</a
+              >
+            </h3>
+            <p>
+              Theater crews move props and platforms by hand or with pulleys. This prototype, called
+              TARS, tests whether a robot could do it by sight. Its camera recognizes colored
+              objects, and each color is an instruction: start, stop, turn left, turn right.
+            </p>
+            <p>
+              It reads several markers at once and acts on them. Following a moving object and
+              avoiding collisions were left as future work.
+            </p>
+            <dl>
+              <dt>With</dt>
+              <dd>Sam Shanks, PhD, co-author</dd>
+              <dt>Where</dt>
+              <dd>University of Minnesota Duluth, Undergraduate Research Opportunities Program, 2019</dd>
+              <dt>Built with</dt>
+              <dd>Raspberry Pi 3 B+, Pixy2 camera, Cytron motor driver, C and Python</dd>
+            </dl>
+          </div>
+        </article>
+      </Section>
+
+      <Section id="art">
+        <Gallery images={art} noun="Artwork" empty="Nothing here yet." />
+      </Section>
+
+      <Section id="photo">
+        <Gallery images={photos} noun="Photo" empty="No photos up yet. They will be from my own camera." />
+      </Section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>Aaron Cherian, Austin, Texas</p>
+        <a href="#home">Back to top</a>
+      </div>
+    </footer>
+
+    <Lightbox />
+  </body>
+</html>

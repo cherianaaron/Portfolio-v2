@@ -1,0 +1,23 @@
+---
+import { sections, type SectionId } from '../content';
+
+interface Props {
+  id: SectionId;
+}
+
+const { id } = Astro.props;
+const { title } = sections.find((section) => section.id === id)!;
+---
+
+<section id={id} class="section" aria-labelledby={`${id}-title`}>
+  <div class="wrap section-grid">
+    <div class="section-head">
+      <svg class="swatch" width="72" height="20" aria-hidden="true">
+        <rect width="72" height="20" fill={`var(--${id})`}></rect>
+        <rect width="72" height="20" fill={`url(#ground-${id})`}></rect>
+      </svg>
+      <h2 id={`${id}-title`}>{title}</h2>
+    </div>
+    <div class="section-body"><slot /></div>
+  </div>
+</section>

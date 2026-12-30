@@ -1,0 +1,55 @@
+---
+import { getImage, Image } from 'astro:assets';
+import type { GalleryImage } from '../lib/gallery';
+
+interface Props {
+  images: GalleryImage[];
+  noun: 'Photo' | 'Artwork';
+  empty: string;
+}
+
+const { images, noun, empty } = Astro.props;
+
+const items = await Promise.all(
+  images.map(async ({ image, caption }, i) => {
+    const scale = Math.min(1, 2200 / Math.max(image.width, image.height));
+    const large = await getImage({
+      src: image,
+      width: Math.round(image.width * scale),
+      format: 'webp',
+      quality: 82,
+    });
+    return {
+      image,
+      caption,
+      large: large.src,
+      ratio: image.width / image.height,
+      alt: caption ?? `${noun} ${i + 1} of ${images.length} by Aaron Cherian`,
+    };
+  }),
+);
+---
+
+{
+  items.length === 0 ? (
+    <p class="empty">{empty}</p>
+  ) : (
+    <ul class="gallery" data-gallery>
+      {items.map(({ image, caption, large, ratio, alt }) => (
+        <li style={`--ratio:${ratio.toFixed(4)}`}>
+          <a href={large} data-caption={caption ?? ''}>
+            <Image
+              src={image}
+              alt={alt}
+              widths={[360, 640, 960, 1400]}
+              sizes={`(min-width: 720px) min(${Math.round(ratio * 420)}px, 100vw), 100vw`}
+              format="webp"
+              quality={76}
+              loading="lazy"
+            />
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}

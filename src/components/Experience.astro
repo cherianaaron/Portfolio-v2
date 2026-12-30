@@ -22,7 +22,7 @@ import { experience } from '../content';
   </div>
 
   {
-    experience.map(({ name, place, url, roles }, i) => (
+    experience.map(({ name, place, url, summary, roles }, i) => (
       <div
         class:list={['job', { active: i === 0 }]}
         role="tabpanel"
@@ -30,6 +30,7 @@ import { experience } from '../content';
         aria-labelledby={`tab-${i}`}
         tabindex="0"
       >
+        {summary && <p class="job-summary">{summary}</p>}
         {roles.map(({ title, dates, details }) => (
           <div class="role">
             <h3>

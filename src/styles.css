@@ -732,6 +732,11 @@ html:not(.js) .tabs {
   display: none;
 }
 
+.job-summary {
+  margin-bottom: 20px;
+  font-size: 18px;
+}
+
 .role + .role {
   margin-top: 24px;
 }

@@ -36,6 +36,8 @@ interface Employer {
   name: string;
   place?: string;
   url?: string;
+  /** Work that spans every role at this employer. Shown once, above the roles. */
+  summary?: string;
   roles: Role[];
 }
 
@@ -43,6 +45,7 @@ export const experience: Employer[] = [
   {
     name: 'Accenture',
     place: 'Austin, Texas',
+    summary: 'PeopleSoft development',
     roles: [
       { title: 'Senior Software Developer', dates: 'Nov 2023 - present' },
       { title: 'Technology Architecture Analyst', dates: 'Jun 2022 - Nov 2023' },
@@ -56,12 +59,17 @@ export const experience: Employer[] = [
       {
         title: 'Partner and Operations Lead, Texas',
         dates: 'Apr 2024 - present',
-        details: ['DCC cleans building exteriors with drones, without scaffolding or lifts'],
+        details: [
+          'Managing and operating the Texas client relationships',
+          'Global software lead',
+          'DCC cleans building exteriors with drones, without scaffolding or lifts',
+        ],
       },
     ],
   },
   {
     name: 'Securian Financial',
+    place: 'St. Paul, Minnesota',
     roles: [
       {
         title: 'Engineering Analyst',

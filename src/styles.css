@@ -414,9 +414,12 @@ h4 {
   gap: 0.75rem;
 }
 
-/* Growing in proportion to the aspect ratio keeps every row one height with nothing cropped. */
+/*
+ * Growing in proportion to the aspect ratio keeps every row one height with nothing cropped.
+ * The factor of 10 keeps a lone portrait's grow above 1; below that it would not fill its row.
+ */
 .gallery li {
-  flex: var(--ratio) 1 calc(var(--ratio) * var(--row));
+  flex: calc(var(--ratio) * 10) 1 calc(var(--ratio) * var(--row));
   max-width: calc(var(--ratio) * var(--row) * 1.75);
 }
 

@@ -1,0 +1,102 @@
+---
+import { experience } from '../content';
+---
+
+<div class="jobs" data-reveal>
+  <div class="tabs" role="tablist" aria-label="Employers">
+    {
+      experience.map(({ name }, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`tab-${i}`}
+          aria-controls={`panel-${i}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? undefined : -1}
+        >
+          {name}
+        </button>
+      ))
+    }
+    <span class="tab-indicator" aria-hidden="true"></span>
+  </div>
+
+  {
+    experience.map(({ name, place, url, roles }, i) => (
+      <div
+        class:list={['job', { active: i === 0 }]}
+        role="tabpanel"
+        id={`panel-${i}`}
+        aria-labelledby={`tab-${i}`}
+        tabindex="0"
+      >
+        {roles.map(({ title, dates, details }) => (
+          <div class="role">
+            <h3>
+              {title} @ {url ? <a href={url}>{name}</a> : <b>{name}</b>}
+            </h3>
+            <p class="dates">
+              <span>{dates}</span>
+              {place && <span>{place}</span>}
+            </p>
+            {details && (
+              <ul>
+                {details.map((detail) => (
+                  <li>{detail}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ))}
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  const list = document.querySelector<HTMLElement>('.tabs')!;
+  const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+  const panels = [...document.querySelectorAll<HTMLElement>('.job')];
+  const indicator = list.querySelector<HTMLElement>('.tab-indicator')!;
+  const stacked = window.matchMedia('(min-width: 801px)');
+  let selected = 0;
+
+  function placeIndicator() {
+    const tab = tabs[selected];
+    list.setAttribute('aria-orientation', stacked.matches ? 'vertical' : 'horizontal');
+    indicator.style.cssText = stacked.matches
+      ? `top:${tab.offsetTop}px;height:${tab.offsetHeight}px`
+      : `left:${tab.offsetLeft}px;width:${tab.offsetWidth}px`;
+  }
+
+  function select(next: number) {
+    selected = (next + tabs.length) % tabs.length;
+    tabs.forEach((tab, i) => {
+      tab.setAttribute('aria-selected', String(i === selected));
+      tab.tabIndex = i === selected ? 0 : -1;
+      panels[i].classList.toggle('active', i === selected);
+    });
+    placeIndicator();
+    if (!stacked.matches) {
+      const tab = tabs[selected];
+      list.scrollTo({ left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2 });
+    }
+  }
+
+  tabs.forEach((tab, i) => tab.addEventListener('click', () => select(i)));
+  list.addEventListener('keydown', (event) => {
+    const [back, forward] = stacked.matches ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight'];
+    const target = {
+      [back]: selected - 1,
+      [forward]: selected + 1,
+      Home: 0,
+      End: tabs.length - 1,
+    }[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    select(target);
+    tabs[selected].focus();
+  });
+
+  new ResizeObserver(placeIndicator).observe(list);
+</script>

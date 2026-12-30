@@ -23,7 +23,6 @@ const items = await Promise.all(
       image,
       caption,
       large: large.src,
-      ratio: image.width / image.height,
       alt: caption ?? `${noun} ${i + 1} of ${images.length} by Aaron Cherian`,
     };
   }),
@@ -32,17 +31,19 @@ const items = await Promise.all(
 
 {
   items.length === 0 ? (
-    <p class="empty">{empty}</p>
+    <p class="empty" data-reveal>
+      {empty}
+    </p>
   ) : (
     <ul class="gallery" data-gallery>
-      {items.map(({ image, caption, large, ratio, alt }) => (
-        <li style={`--ratio:${ratio.toFixed(4)}`}>
+      {items.map(({ image, caption, large, alt }) => (
+        <li data-reveal>
           <a href={large} data-caption={caption ?? ''}>
             <Image
               src={image}
               alt={alt}
-              widths={[360, 640, 960, 1400]}
-              sizes={`(min-width: 720px) min(${Math.round(ratio * 420)}px, 100vw), 100vw`}
+              widths={[360, 640, 960]}
+              sizes="(min-width: 1048px) 320px, (min-width: 769px) 32vw, (min-width: 481px) 48vw, 90vw"
               format="webp"
               quality={76}
               loading="lazy"

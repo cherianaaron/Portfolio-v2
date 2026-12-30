@@ -1,0 +1,50 @@
+---
+import { getImage } from 'astro:assets';
+import cutout from '../assets/hero-cutout.png';
+import { links } from '../config';
+import Icon from './Icon.astro';
+
+const picture = await getImage({ src: cutout, width: 400, format: 'webp', quality: 90 });
+---
+
+<section id="home" class="hero" aria-labelledby="home-title">
+  <canvas class="hero-dots" data-picture={picture.src} aria-hidden="true"></canvas>
+  <div class="hero-text">
+    <h1 id="home-title">
+      <span class="visually-hidden">Hi, Aaron here.</span>
+      <span aria-hidden="true"
+        >hi, <b data-type="aaron">aaron</b> here.<span class="cursor">|</span></span
+      >
+    </h1>
+    <script is:inline>
+      // Runs before first paint so the name does not flash before it is typed.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelector('[data-type]').textContent = '';
+      }
+    </script>
+    <div data-reveal>
+      <p>
+        Software developer in Austin, Texas. I work at Accenture, lead Texas operations at Drone
+        Cleaning Company, and build apps of my own.
+      </p>
+      <a class="button" href={`mailto:${links.email}`}><Icon name="email" size={24} /> Say hi!</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { drawPicture } from '../lib/hero-dots';
+
+  const name = document.querySelector<HTMLElement>('[data-type]')!;
+  const text = name.dataset.type!;
+
+  function type() {
+    const length = name.textContent!.length;
+    if (length === text.length) return;
+    name.textContent = text.slice(0, length + 1);
+    window.setTimeout(type, 60 + Math.random() * 60);
+  }
+  window.setTimeout(type, 500);
+
+  drawPicture(document.querySelector<HTMLCanvasElement>('.hero-dots')!);
+</script>

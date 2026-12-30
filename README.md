@@ -25,7 +25,13 @@ If you would rather not strip locations by hand, make this repository private. F
 
 Email, GitHub, LinkedIn and blog are in [`src/config.ts`](src/config.ts). While `blog` is empty, its icon shows "Blog coming soon!". Put a URL there and it becomes a normal link.
 
-Jobs are in [`src/content.ts`](src/content.ts). The rest of the text is in [`src/pages/index.astro`](src/pages/index.astro).
+Jobs, technologies, software and hardware projects are in [`src/content.ts`](src/content.ts). The intro line is in [`src/components/Hero.astro`](src/components/Hero.astro) and the About text is in [`src/pages/index.astro`](src/pages/index.astro).
+
+## Add a portrait
+
+Save a square photo as `src/assets/portrait.jpg` (PNG, WebP and AVIF also work). It appears beside the About text, and the layout adjusts by itself. The metadata advice above applies to it too.
+
+The robot in the intro is drawn from `src/assets/hero-cutout.png`. Any picture with a transparent background works in its place: bright areas become dense characters and dark areas become dots.
 
 ## Run it locally
 

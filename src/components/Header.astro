@@ -4,68 +4,67 @@ import { sections } from '../content';
 import Icon from './Icon.astro';
 ---
 
-<header class="site-header">
-  <div class="bar wrap">
-    <a class="name" href="#home">Aaron Cherian</a>
+<header class="navbar">
+  <div class="navbar-inner">
+    <a class="brand" href="#home">Aaron Cherian</a>
 
-    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-      Menu
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu">
+      <span aria-hidden="true"></span>
     </button>
 
-    <nav id="site-nav" aria-label="Sections">
-      <ul>
-        <li><a href="#home">Home</a></li>
-        {
-          sections.map(({ id, nav }) => (
-            <li>
-              <a href={`#${id}`}>{nav}</a>
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
+    <div id="menu" class="menu">
+      <div>
+        <nav aria-label="Sections">
+          <ul>
+            <li><a href="#home">Home</a></li>
+            {
+              sections.map(({ id, nav }) => (
+                <li>
+                  <a href={`#${id}`}>{nav}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
 
-    <ul class="icons">
-      <li>
-        <a href={`mailto:${links.email}`} aria-label="Email" title="Email"><Icon name="email" /></a>
-      </li>
-      <li>
-        <a href={links.github} aria-label="GitHub" title="GitHub"><Icon name="github" /></a>
-      </li>
-      <li>
-        <a href={links.linkedin} aria-label="LinkedIn" title="LinkedIn"><Icon name="linkedin" /></a>
-      </li>
-      <li>
-        {
-          links.blog ? (
-            <a href={links.blog} aria-label="Blog" title="Blog">
-              <Icon name="blog" />
-            </a>
-          ) : (
-            <button type="button" aria-label="Blog" title="Blog" data-blog-soon>
-              <Icon name="blog" />
-            </button>
-          )
-        }
-      </li>
-    </ul>
-
-    {!links.blog && <div class="blog-status" role="status" />}
+        <ul class="contact">
+          <li><a href={`mailto:${links.email}`} aria-label="Email" title="Email"><Icon name="email" /></a></li>
+          <li><a href={links.github} aria-label="GitHub" title="GitHub"><Icon name="github" size={19} /></a></li>
+          <li><a href={links.linkedin} aria-label="LinkedIn" title="LinkedIn"><Icon name="linkedin" size={21} /></a></li>
+          <li class="blog">
+            {
+              links.blog ? (
+                <a href={links.blog} aria-label="Blog" title="Blog">
+                  <Icon name="blog" />
+                </a>
+              ) : (
+                <>
+                  <button type="button" aria-label="Blog" title="Blog" data-blog-soon>
+                    <Icon name="blog" />
+                  </button>
+                  <div class="blog-status" role="status" />
+                </>
+              )
+            }
+          </li>
+        </ul>
+      </div>
+    </div>
   </div>
 </header>
 
 <script>
-  const root = document.querySelector<HTMLElement>('.site-header')!;
+  const root = document.querySelector<HTMLElement>('.navbar')!;
   const toggle = root.querySelector<HTMLButtonElement>('.menu-toggle')!;
-  const nav = root.querySelector<HTMLElement>('#site-nav')!;
+  const menu = root.querySelector<HTMLElement>('.menu')!;
 
   function setMenu(open: boolean) {
     toggle.setAttribute('aria-expanded', String(open));
-    nav.classList.toggle('open', open);
+    menu.classList.toggle('open', open);
   }
 
   toggle.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
-  nav.addEventListener('click', (event) => {
+  menu.addEventListener('click', (event) => {
     if ((event.target as Element).closest('a')) setMenu(false);
   });
 
@@ -80,7 +79,6 @@ import Icon from './Icon.astro';
 
   blogButton?.addEventListener('click', () => {
     hideBlogStatus();
-    setMenu(false);
     // A live region only announces a change, so repeat clicks need an empty frame first.
     requestAnimationFrame(() => {
       const message = document.createElement('p');
@@ -98,38 +96,4 @@ import Icon from './Icon.astro';
       toggle.focus();
     }
   });
-
-  const navLinks = [...nav.querySelectorAll<HTMLAnchorElement>('a')];
-  const targets = navLinks.map((link) => document.querySelector<HTMLElement>(link.hash)!);
-  let queued = false;
-
-  function markCurrent() {
-    queued = false;
-    const line = window.innerHeight * 0.35;
-    const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-    let current = 0;
-    targets.forEach((target, i) => {
-      if (target.getBoundingClientRect().top <= line) current = i;
-    });
-    if (atEnd) {
-      // The last sections can be too short to reach the line, so trust the one just picked.
-      const picked = navLinks.findIndex((link) => link.hash === window.location.hash);
-      current = Math.max(current, picked === -1 ? targets.length - 1 : picked);
-    }
-    navLinks.forEach((link, i) => {
-      if (i === current) link.setAttribute('aria-current', 'true');
-      else link.removeAttribute('aria-current');
-    });
-  }
-
-  function queueMark() {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(markCurrent);
-  }
-
-  window.addEventListener('scroll', queueMark, { passive: true });
-  window.addEventListener('resize', queueMark);
-  window.addEventListener('hashchange', queueMark);
-  markCurrent();
 </script>
